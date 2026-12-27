@@ -73,6 +73,24 @@ You can also measure memory efficiency with the following command.
 cargo run --release --bin mem_chrseq
 ```
 
+## Benchmark for balanced parentheses
+
+This crate provides benchmarks for balanced parentheses using random balanced sequences
+with different scales (n = 1K and 1M)
+and different probabilities of opening a parenthesis (p = 50\% and 60\%, where a higher one builds a deeper tree).
+
+You can measure time performances with the following command.
+
+```console
+cargo bench timing_bp_ops
+```
+
+You can also measure memory efficiency with the following command.
+
+```console
+cargo run --release --bin mem_bp
+```
+
 ## Native optimizations
 
 We recommend setting the `native` option to maximize the performance of CPU intrinsics.
