@@ -8,7 +8,7 @@ Sucds provides some [succinct data structures](https://en.wikipedia.org/wiki/Suc
 
 ## Features
 
-- **Curated collection:** Data structures in four categories are provided, focusing on those with competitive advantages.
+- **Curated collection:** Data structures in five categories are provided, focusing on those with competitive advantages.
 - **Consistent interfaces:** Data structures in the same category share traits such as `Access`, `Rank`, and `Select`, and are easily replaceable.
 - **Safe interfaces:** The data structures are used through safe APIs, and unsafe code is confined to a few internal parts.
 - **Memory-mapped files:** Data structures can be loaded from a [memory-mapped file](#memory-mapped-files) in constant time without copying their arrays.
@@ -20,6 +20,7 @@ Sucds provides some [succinct data structures](https://en.wikipedia.org/wiki/Suc
 - [Bit vectors](https://docs.rs/sucds/latest/sucds/bit_vectors/): Store a set of positions in a bit sequence, while allowing for counting and locating the set bits.
 - [Monotone-increasing integer sequences](https://docs.rs/sucds/latest/sucds/mii_sequences/): Store a sorted sequence of integers in compressed space, while allowing for searching it.
 - [Character sequences](https://docs.rs/sucds/latest/sucds/char_sequences/): Store a string over an alphabet, while allowing for counting and locating each character.
+- [Balanced parentheses](https://docs.rs/sucds/latest/sucds/parentheses/): Store a tree as a sequence of balanced parentheses, while allowing for navigating it.
 
 ## Example
 
