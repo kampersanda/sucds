@@ -476,9 +476,7 @@ impl BpVector {
         }
 
         // Fill bottom-up the other layers: each node updates the parent
-        // FIXME(B1): this range is empty, so the internal nodes are never built.
-        #[allow(clippy::reversed_empty_ranges)]
-        for node in tree_size - 1..1 {
+        for node in (2..tree_size).rev() {
             let parent = node / 2;
             superblock_excess_min[parent] =
                 superblock_excess_min[parent].min(superblock_excess_min[node]);
@@ -1703,6 +1701,41 @@ mod tests {
         assert_eq!(bp.rank0(4), Some(1));
         assert_eq!(bp.select1(3), Some(4));
         assert_eq!(bp.select0(3), Some(7));
+    }
+
+    #[test]
+    fn test_min_tree() {
+        const SUPERBLOCK_LEN: usize = 64 * BP_BLOCK_SIZE * SUPERBLOCK_SIZE;
+
+        // Both full and partial last levels of the tree, with a partial last superblock.
+        for n_superblocks in [1, 2, 3, 5, 8, 13] {
+            let len = n_superblocks * SUPERBLOCK_LEN - 100;
+            let bits = gen_balanced(len / 2, 55, n_superblocks as u64);
+            let bp = BpVector::from_bits(bits.iter().copied()).unwrap();
+            let naive = Naive::new(&bits);
+
+            let tree = &bp.superblock_excess_min;
+            let leaves = bp.internal_nodes;
+            assert_eq!(leaves, n_superblocks.next_power_of_two());
+            assert_eq!(tree.len(), leaves + n_superblocks);
+
+            // A leaf is the minimum excess in its superblock, including both ends.
+            for i in 0..n_superblocks {
+                let beg = i * SUPERBLOCK_LEN;
+                let end = (beg + SUPERBLOCK_LEN).min(len);
+                let expected = *naive.excess[beg..=end].iter().min().unwrap();
+                assert_eq!(tree[leaves + i], expected as Excess, "leaf {}", i);
+            }
+
+            // An internal node is the minimum of its children, or `len` if it has none.
+            for node in 1..leaves {
+                let expected = (2 * node..2 * node + 2)
+                    .filter_map(|child| tree.get(child).copied())
+                    .min()
+                    .unwrap_or(len as Excess);
+                assert_eq!(tree[node], expected, "node {} of {}", node, tree.len());
+            }
+        }
     }
 
     // Differential tests against the naive reference.
