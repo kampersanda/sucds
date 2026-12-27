@@ -1034,9 +1034,8 @@ impl BpVector {
     /// Checks if a node in the min-tree is within the required excess range.
     #[inline]
     fn in_node_range(&self, node: usize, excess: Excess) -> bool {
-        // FIXME(B5): the sentinel is `self.len()`, not the number of words.
         debug_assert!(
-            self.superblock_excess_min[node] != ((self.len() + 63) / 64) as Excess,
+            self.superblock_excess_min[node] != self.len() as Excess,
             "Node excess must not be the maximum value"
         );
         excess >= self.superblock_excess_min[node]
@@ -1785,6 +1784,17 @@ mod tests {
             bits.extend((0..2 * depth).map(|i| i < depth));
         }
         check(&bits, 1000, 11);
+    }
+
+    #[test]
+    fn test_min_excess_equal_to_num_words() {
+        // 512 opening ones, ()()..., and 512 closing ones in 512 words,
+        // so that the minimum excess of the inner superblocks is the number of words.
+        let mut bits = vec![true; 512];
+        bits.extend((0..31_744).map(|i| i % 2 == 0));
+        bits.extend([false; 512]);
+        assert_eq!(bits.len(), 512 * 64);
+        check(&bits, 100, 17);
     }
 
     // Property tests against the naive reference.
