@@ -577,8 +577,7 @@ impl BpVector {
         let block = word_pos / BP_BLOCK_SIZE;
         let block_offset = block * BP_BLOCK_SIZE;
         let sub_block = word_pos % BP_BLOCK_SIZE;
-        // FIXME(B2): `count_ones()` counts the set bits of the packed byte counts, not their sum.
-        let local_rank = byte_counts.count_ones() as usize - shift; // Subtract back the padding
+        let local_rank = broadword::bytes_sum(byte_counts) - shift; // Subtract back the padding
         let local_excess = (2 * local_rank as Excess) - (64 - shift) as Excess;
 
         let mut excess = local_excess + 1;
@@ -626,9 +625,7 @@ impl BpVector {
                 return true;
             }
 
-            // FIXME(B3): `count_ones()` instead of the sum of byte counts,
-            // and `2 * x - 64` underflows `u32` when `x < 32`.
-            *excess -= (2 * byte_counts.count_ones() - 64) as Excess;
+            *excess -= 2 * broadword::bytes_sum(byte_counts) as Excess - 64;
         }
 
         false
@@ -661,9 +658,7 @@ impl BpVector {
                 return true;
             }
 
-            // FIXME(B3): `count_ones()` instead of the sum of byte counts,
-            // and `2 * x - 64` underflows `u32` when `x < 32`.
-            *excess += (2 * byte_counts.count_ones() - 64) as Excess;
+            *excess += 2 * broadword::bytes_sum(byte_counts) as Excess - 64;
         }
 
         false
