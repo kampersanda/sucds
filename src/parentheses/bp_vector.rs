@@ -640,8 +640,7 @@ impl BpVector {
         start: usize,
         ret: &mut usize,
     ) -> bool {
-        // FIXME(B4): upstream is `(BP_BLOCK_SIZE - start) * 64`; this underflows for `start >= 1`.
-        if *excess > (BP_BLOCK_SIZE - start * 64) as Excess {
+        if *excess > ((BP_BLOCK_SIZE - start) * 64) as Excess {
             return false;
         }
 
