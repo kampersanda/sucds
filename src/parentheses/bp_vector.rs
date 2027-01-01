@@ -399,7 +399,7 @@ impl BpVector {
         let mut cur_block_min: Excess = 0;
         let mut cur_superblock_excess: Excess = 0;
 
-        let num_words = (rs_bv.len() + 63) / 64;
+        let num_words = rs_bv.bit_vector().num_words();
         for sub_block in 0..num_words {
             if sub_block % BP_BLOCK_SIZE == 0 {
                 if sub_block % (BP_BLOCK_SIZE * SUPERBLOCK_SIZE) == 0 {
