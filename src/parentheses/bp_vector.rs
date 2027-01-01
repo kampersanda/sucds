@@ -1551,8 +1551,8 @@ mod tests {
         let naive = Naive::new(bits);
         let n = bits.len();
 
-        for i in 0..=n {
-            assert_eq!(bp.excess(i), Some(naive.excess[i]), "excess({})", i);
+        for (i, &e) in naive.excess.iter().enumerate() {
+            assert_eq!(bp.excess(i), Some(e), "excess({})", i);
         }
         assert_eq!(bp.excess(n + 1), None);
 
