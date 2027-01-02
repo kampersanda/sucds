@@ -270,6 +270,9 @@ where
         if self.len() < range.end {
             return None;
         }
+        if val > self.max_value {
+            return Some(0);
+        }
 
         let mut start_pos = range.start;
         let mut end_pos = range.end;
@@ -320,6 +323,9 @@ where
     /// ```
     #[inline(always)]
     pub fn select(&self, k: usize, val: u64) -> Option<usize> {
+        if val > self.max_value || self.len() <= k {
+            return None;
+        }
         self.select_helper(k, val, 0, 0)
     }
 
@@ -458,6 +464,12 @@ where
     /// ```
     #[inline(always)]
     pub fn intersect(&self, ranges: &[Range<usize>], k: usize) -> Option<Vec<u64>> {
+        if ranges.iter().any(|r| self.len() < r.end) {
+            return None;
+        }
+        if self.is_empty() {
+            return Some(vec![]);
+        }
         self.intersect_helper(ranges, k, 0, 0)
     }
 
@@ -848,5 +860,31 @@ mod test {
         assert_eq!(it.size_hint(), (0, Some(0)));
         assert_eq!(it.next(), None);
         assert_eq!(it.size_hint(), (0, Some(0)));
+    }
+
+    #[test]
+    fn test_val_gt_max_value() {
+        let seq = CompactVector::from_slice(&[0u64, 1, 2]);
+        let wm = WaveletMatrix::new(seq, Rank9Sel::new).unwrap();
+        assert_eq!(wm.rank_range(0..3, 4), Some(0));
+        assert_eq!(wm.rank(3, 4), Some(0));
+        assert_eq!(wm.rank_range(0..4, 4), None);
+        assert_eq!(wm.select(0, 4), None);
+        assert_eq!(wm.select(0, 5), None);
+    }
+
+    #[test]
+    fn test_default_empty() {
+        let wm = WaveletMatrix::<Rank9Sel>::default();
+        assert_eq!(wm.rank(0, 0), Some(0));
+        assert_eq!(wm.rank(1, 0), None);
+        assert_eq!(wm.select(0, 0), None);
+        assert_eq!(wm.select(1, 0), None);
+        assert_eq!(wm.intersect(&[], 0), Some(vec![]));
+        assert_eq!(
+            wm.intersect(core::slice::from_ref(&(0..0)), 0),
+            Some(vec![])
+        );
+        assert_eq!(wm.intersect(core::slice::from_ref(&(0..1)), 0), None);
     }
 }
