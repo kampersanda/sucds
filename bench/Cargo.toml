@@ -30,6 +30,10 @@ harness = false
 name = "timing_chrseq_access"
 harness = false
 
+[[bench]]
+name = "timing_bp_ops"
+harness = false
+
 [[bin]]
 name = "gen_lcps"
 path = "src/gen_lcps.rs"
@@ -45,3 +49,7 @@ path = "src/mem_intvec.rs"
 [[bin]]
 name = "mem_chrseq"
 path = "src/mem_chrseq.rs"
+
+[[bin]]
+name = "mem_bp"
+path = "src/mem_bp.rs"

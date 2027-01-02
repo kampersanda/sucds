@@ -162,8 +162,11 @@ impl Rank9SelIndex {
         self.block_rank_pairs[block * 2] as usize
     }
 
+    /// Returns the number of ones before the `sub_bpos`-th word, i.e., in the first `sub_bpos * 64` bits.
+    ///
+    /// `sub_bpos` must be at most the number of words.
     #[inline(always)]
-    fn sub_block_rank(&self, sub_bpos: usize) -> usize {
+    pub(crate) fn sub_block_rank(&self, sub_bpos: usize) -> usize {
         let (block, left) = (sub_bpos / BLOCK_LEN, sub_bpos % BLOCK_LEN);
         self.block_rank(block)
             + ((self.sub_block_ranks(block) >> ((7 - left) * 9)) & 0x1FF) as usize

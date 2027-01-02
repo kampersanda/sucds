@@ -6,7 +6,7 @@
 //!
 //! ## Features
 //!
-//! - **Curated collection:** Data structures in four categories are provided,
+//! - **Curated collection:** Data structures in five categories are provided,
 //!   focusing on those with competitive advantages.
 //! - **Consistent interfaces:** Data structures in the same category share traits
 //!   such as `Access`, `Rank`, and `Select`, and are easily replaceable.
@@ -24,6 +24,7 @@
 //! - [Bit vectors](crate::bit_vectors)
 //! - [Monotone-increasing integer sequences](crate::mii_sequences)
 //! - [Character sequences](crate::char_sequences)
+//! - [Balanced parentheses](crate::parentheses)
 //!
 //! The descriptions for each category are available in the corresponding module.
 //!
@@ -157,6 +158,7 @@ pub mod int_vectors;
 mod intrinsics;
 pub mod io;
 pub mod mii_sequences;
+pub mod parentheses;
 pub mod serial;
 mod storage;
 pub mod utils;
